@@ -27,7 +27,13 @@ http.createServer((req, res) => {
         }
       );
       const result = await r.json();
-      const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Error";
+      if (result.error) {
+        console.log("API ERROR:", result.error.message);
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: "API Error: " + result.error.message } }));
+        return;
+      }
+      const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "No response";   
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ message: { content: text } }));
     });
