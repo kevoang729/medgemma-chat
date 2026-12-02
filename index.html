@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MedGemma Chat</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    #chat { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; min-height: 300px; margin-bottom: 1rem; overflow-y: auto; max-height: 500px; }
+    #chat p { margin: 0.5em 0; }
+    input { width: 70%; padding: 0.5rem; }
+    button { padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>MedGemma</h1>
+  <div id="chat"><p><i>Ask a medical question…</i></p></div>
+  <input id="msg" placeholder="Your question…" onkeydown="if(event.key==='Enter')send()">
+  <button onclick="send()">Send</button>
+
+<script>
+const chat = document.getElementById("chat");
+
+async function send() {
+  const input = document.getElementById("msg");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+
+  chat.innerHTML += `<p><b>You:</b> ${text}</p><p><i>Thinking…</i></p>`;
+  const thinking = chat.lastElementChild;
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "medgemma",
+      messages: [{ role: "user", content: text }],
+      stream: false
+    })
+  });
+
+  const data = await res.json();
+  thinking.remove();
+  chat.innerHTML += `<p><b>MedGemma:</b> ${data.message.content}</p>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>   
