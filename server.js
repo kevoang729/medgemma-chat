@@ -17,7 +17,7 @@ http.createServer((req, res) => {
             "Authorization": `Bearer ${GROQ_KEY}`
           },
           body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
+            model: "openai/gpt-oss-120b",
             messages: data.messages,
             max_tokens: 300
           })
