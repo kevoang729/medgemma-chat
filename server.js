@@ -8,29 +8,39 @@ http.createServer((req, res) => {
     let body = "";
     req.on("data", c => body += c);
     req.on("end", async () => {
-      const data = JSON.parse(body);
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${GROQ_KEY}`
-        },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: data.messages,
-          max_tokens: 512,
-          stream: true
-        })
-      });
-      res.writeHead(200, { "Content-Type": "text/event-stream" });
-      const reader = r.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        res.write(decoder.decode(value));
+      try {
+        const data = JSON.parse(body);
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_KEY}`
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: data.messages,
+            max_tokens: 300
+          })
+        });
+
+        const result = await r.json();
+
+        if (!r.ok) {
+          console.log("GROQ ERROR:", r.status, JSON.stringify(result));
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ message: { content: "Error: " + (result.error?.message || r.status) } }));
+          return;
+        }
+
+        const text = result.choices?.[0]?.message?.content || "No response.";
+        console.log("GROQ RESPONSE:", text.slice(0, 100));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: text } }));
+      } catch (e) {
+        console.log("SERVER ERROR:", e.message);
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: "Server error: " + e.message } }));
       }
-      res.end();
     });
   } else {
     res.writeHead(200, { "Content-Type": "text/html" });
