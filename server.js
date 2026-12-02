@@ -1,7 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 
-const API_KEY = "AQ.Ab8RN6KzPXOWQV-cbS-5cyU0xTqJ4I3hTByu2Wmby9O0WttuSg";
+const API_KEY = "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";
 const MODEL = "gemini-3.5-flash-lite";
 
 http.createServer((req, res) => {
