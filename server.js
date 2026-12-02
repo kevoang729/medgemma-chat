@@ -18,14 +18,19 @@ http.createServer((req, res) => {
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
           messages: data.messages,
-          max_tokens: 1024
+          max_tokens: 512,
+          stream: true
         })
       });
-      const result = await r.json();
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({
-        message: { content: result.choices[0].message.content }
-      }));
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        res.write(decoder.decode(value));
+      }
+      res.end();
     });
   } else {
     res.writeHead(200, { "Content-Type": "text/html" });
